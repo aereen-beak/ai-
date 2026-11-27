@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#eaf8f2">
+<title>Pocket AI | 나의 용돈 관리</title>
+<style>
+:root{--green:#22a879;--deep:#147a58;--mint:#eaf8f2;--ink:#18352b;--muted:#71847c;--line:#e6eee9;--white:#fff;--red:#e46b6b;--shadow:0 10px 30px rgba(24,75,54,.07)}
+*{box-sizing:border-box}body{margin:0;background:#f5faf7;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+.app{max-width:1060px;margin:auto;padding:28px 22px 50px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;gap:12px}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:43px;height:43px;border-radius:15px;background:var(--green);display:grid;place-items:center;color:white;font-size:23px;font-weight:800}
+.brand h1{font-size:21px;margin:0}.brand p{font-size:12px;color:var(--muted);margin:2px 0 0}
+.month{background:white;border:1px solid var(--line);padding:10px 13px;border-radius:12px;color:var(--muted);font-size:13px}
+.welcome{margin:14px 0 20px}.welcome h2{font-size:25px;margin:0 0 6px}.welcome p{margin:0;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:var(--shadow)}
+.metric-label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}.metric-value{font-size:25px;font-weight:800;margin-top:10px;letter-spacing:-.5px}.metric-note{font-size:12px;color:var(--muted);margin-top:5px}
+.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start}
+.section-title{font-size:16px;font-weight:750;margin:0 0 15px;display:flex;justify-content:space-between;align-items:center}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted);font-weight:650}
+input,select{width:100%;border:1px solid var(--line);background:#fbfdfc;border-radius:11px;padding:12px;color:var(--ink);outline:none}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #22a87918}
+.type-switch{display:flex;background:#f1f6f3;border-radius:11px;padding:4px;gap:4px}.type-switch button{flex:1;border:0;background:transparent;padding:9px;border-radius:8px;color:var(--muted);font-weight:700}.type-switch button.active{background:white;color:var(--deep);box-shadow:0 2px 7px #163d2b12}
+.primary{border:0;background:var(--green);color:white;border-radius:11px;padding:13px 16px;font-weight:750;width:100%;margin-top:13px}.primary:hover{background:var(--deep)}
+.transaction-list{display:flex;flex-direction:column;gap:9px}.tx{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid #f0f4f1}.tx:last-child{border:0}.tx-icon{width:39px;height:39px;border-radius:13px;background:var(--mint);display:grid;place-items:center;font-size:18px}.tx-info{flex:1;min-width:0}.tx-name{font-weight:700;font-size:14px}.tx-meta{font-size:11px;color:var(--muted);margin-top:3px}.tx-amount{font-weight:800;font-size:14px;white-space:nowrap}.minus{color:var(--red)}.plus{color:var(--deep)}.delete{border:0;background:transparent;color:#9aaba3;padding:5px;font-size:17px}
+.empty{text-align:center;padding:28px 10px;color:var(--muted);font-size:13px}.empty span{font-size:28px;display:block;margin-bottom:8px}
+.coach{margin-top:16px;background:linear-gradient(135deg,#e8f8f0,#f5fcf8);border:1px solid #d9f0e4;border-radius:18px;padding:19px}.coach-head{display:flex;align-items:center;gap:9px;font-weight:800;margin-bottom:8px}.coach-icon{width:34px;height:34px;background:white;border-radius:12px;display:grid;place-items:center}.coach p{font-size:13px;line-height:1.65;color:#45685a;margin:0}.coach small{display:block;color:#789286;margin-top:9px;font-size:10px}
+.progress-wrap{margin-top:15px}.progress-top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:7px}.bar{height:9px;background:#edf3ef;border-radius:20px;overflow:hidden}.bar>div{height:100%;background:var(--green);border-radius:20px;width:0;transition:width .3s}
+footer{text-align:center;color:#9aaba3;font-size:11px;margin-top:24px}
+@media(max-width:720px){.app{padding:20px 15px 35px}.grid{grid-template-columns:1fr;gap:9px}.card.metric{padding:15px}.metric-value{font-size:22px;margin-top:5px}.layout{grid-template-columns:1fr}.welcome h2{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><div class="logo">₩</div><div><h1>Pocket AI</h1><p>똑똑하게 시작하는 나의 용돈 관리</p></div></div><div class="month" id="monthLabel"></div></header>
+<section class="welcome"><h2>내 용돈, 한눈에 관리하기 🌱</h2><p>작은 기록이 모여 현명한 소비 습관이 돼요.</p></section>
+<section class="grid">
+ <div class="card metric"><div class="metric-label">💚 이번 달 남은 용돈</div><div class="metric-value" id="balance">0원</div><div class="metric-note">수입에서 지출을 뺀 금액</div></div>
+ <div class="card metric"><div class="metric-label">📥 이번 달 수입</div><div class="metric-value" id="income">0원</div><div class="metric-note">이번 달에 받은 용돈 등</div></div>
+ <div class="card metric"><div class="metric-label">🛍️ 이번 달 지출</div><div class="metric-value" id="expense">0원</div><div class="metric-note">이번 달에 사용한 금액</div></div>
+</section>
+<div class="layout">
+ <div>
+  <section class="card">
+   <h3 class="section-title">거래 기록 추가 <span>✍️</span></h3>
+   <div class="type-switch"><button id="expenseBtn" class="active" type="button">지출</button><button id="incomeBtn" type="button">수입</button></div>
+   <form id="txForm">
+    <div class="form-grid" style="margin-top:12px">
+     <div class="field full"><label for="amount">금액 (원)</label><input id="amount" type="number" min="1" step="1" placeholder="예: 5000" required></div>
+     <div class="field"><label for="category">분류</label><select id="category"><option>식비</option><option>간식</option><option>교통</option><option>쇼핑</option><option>문화·여가</option><option>저축</option><option>용돈</option><option>기타</option></select></div>
+     <div class="field"><label for="date">날짜</label><input id="date" type="date" required></div>
+     <div class="field full"><label for="memo">내용</label><input id="memo" maxlength="40" placeholder="예: 점심 식사"></div>
+    </div>
+    <button class="primary" type="submit">기록 저장하기</button>
+   </form>
+  </section>
+  <section class="coach">
+   <div class="coach-head"><div class="coach-icon">🤖</div> Pocket 코치</div>
+   <p id="coachText">거래를 기록하면 이번 달 소비 흐름을 바탕으로 간단한 관리 팁을 알려줄게요.</p>
+   <small>※ 체험용 규칙 기반 코치이며, 실제 생성형 AI와 연결된 기능은 아닙니다.</small>
+  </section>
+ </div>
+ <section class="card">
+  <h3 class="section-title">최근 거래 <span style="font-size:12px;color:var(--muted);font-weight:500" id="txCount">0건</span></h3>
+  <div class="transaction-list" id="transactions"><div class="empty"><span>🧾</span>아직 기록이 없어요.<br>첫 용돈 기록을 추가해 보세요!</div></div>
+  <div class="progress-wrap"><div class="progress-top"><span>이번 달 지출 비중</span><strong id="ratio">0%</strong></div><div class="bar"><div id="progress"></div></div></div>
+ </section>
+</div>
+<footer>내 기록은 현재 사용 중인 브라우저에 저장돼요. 다른 기기와 자동으로 공유되지는 않아요.</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let kind='expense';
+let records=[];
+try{records=JSON.parse(localStorage.getItem('pocketAI_records')||'[]')}catch(e){records=[]}
+const today=new Date(); $('date').value=today.toISOString().slice(0,10);
+$('monthLabel').textContent=`${today.getFullYear()}년 ${today.getMonth()+1}월`;
+const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+function save(){localStorage.setItem('pocketAI_records',JSON.stringify(records));render()}
+function setKind(k){kind=k;$('expenseBtn').classList.toggle('active',k==='expense');$('incomeBtn').classList.toggle('active',k==='income');$('category').innerHTML=(k==='expense'?['식비','간식','교통','쇼핑','문화·여가','저축','기타']:['용돈','선물','아르바이트','기타']).map(x=>`<option>${x}</option>`).join('')}
+$('expenseBtn').onclick=()=>setKind('expense');$('incomeBtn').onclick=()=>setKind('income');
+$('txForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number($('amount').value);if(!Number.isFinite(amount)||amount<=0)return;records.unshift({id:Date.now(),kind,amount,category:$('category').value,date:$('date').value,memo:$('memo').value.trim()||$('category').value});$('amount').value='';$('memo').value='';save()});
+function render(){
+ const month=today.toISOString().slice(0,7),current=records.filter(r=>r.date&&r.date.startsWith(month));
+ const inc=current.filter(r=>r.kind==='income').reduce((s,r)=>s+r.amount,0),out=current.filter(r=>r.kind==='expense').reduce((s,r)=>s+r.amount,0);
+ $('balance').textContent=won(inc-out);$('income').textContent=won(inc);$('expense').textContent=won(out);
+ $('txCount').textContent=records.length+'건';
+ const ratio=inc>0?Math.min(100,Math.round(out/inc*100)):0;$('ratio').textContent=ratio+'%';$('progress').style.width=ratio+'%';
+ const icons={'식비':'🍚','간식':'🍪','교통':'🚌','쇼핑':'🛍️','문화·여가':'🎬','저축':'🐷','용돈':'💵','선물':'🎁','아르바이트':'🧑‍💻','기타':'📌'};
+ $('transactions').innerHTML=records.length?records.slice(0,30).map(r=>`<div class="tx"><div class="tx-icon">${icons[r.category]||'📌'}</div><div class="tx-info"><div class="tx-name">${escapeHTML(r.memo||r.category)}</div><div class="tx-meta">${escapeHTML(r.date)} · ${escapeHTML(r.category)}</div></div><div class="tx-amount ${r.kind==='income'?'plus':'minus'}">${r.kind==='income'?'+':'−'}${won(r.amount)}</div><button class="delete" title="기록 삭제" aria-label="기록 삭제" onclick="removeRecord(${r.id})">×</button></div>`).join(''):'<div class="empty"><span>🧾</span>아직 기록이 없어요.<br>첫 용돈 기록을 추가해 보세요!</div>';
+ const expenseByCat={};current.filter(r=>r.kind==='expense').forEach(r=>expenseByCat[r.category]=(expenseByCat[r.category]||0)+r.amount);
+ const top=Object.entries(expenseByCat).sort((a,b)=>b[1]-a[1])[0];
+ let tip='아직 이번 달 기록이 많지 않아요. 수입과 지출을 꾸준히 기록하면 소비 패턴을 파악할 수 있어요.';
+ if(out===0&&inc>0)tip='좋아요! 이번 달 지출 기록이 아직 없어요. 실제로 사용한 금액을 빠짐없이 기록해 보세요.';
+ else if(top)tip=`이번 달에는 ‘${top[0]}’ 지출이 가장 커요 (${won(top[1])}). 이 항목에서 꼭 필요한 소비와 줄일 수 있는 소비를 구분해 보면 좋아요.`;
+ if(inc>0&&out>inc)tip+=' 현재 지출이 수입보다 많아요. 다음 소비 전에 남은 예산을 확인해 보세요.';
+ $('coachText').textContent=tip;
+}
+function removeRecord(id){if(confirm('이 기록을 삭제할까요?')){records=records.filter(r=>r.id!==id);save()}}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+render();
+</script>
+</body>
+</html>
